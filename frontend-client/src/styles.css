@@ -1,0 +1,119 @@
+/* Цветовые токены — те же значения, что в frontend-dispatcher/src/styles.css,
+   скопированы (не импортированы) для единого бренда без общей зависимости
+   между двумя отдельными приложениями. Остальное здесь — своё и маленькое:
+   этому приложению не нужны ни строки таблиц автопарка, ни раскладка
+   кузова, ни другие классы диспетчерской панели. */
+:root{
+  --font-display:'Space Grotesk','Arial Narrow',sans-serif;
+  --font-body:'Public Sans',-apple-system,BlinkMacSystemFont,sans-serif;
+  --bg:#F1F2EE;
+  --surface:#FFFFFF;
+  --surface-2:#F7F7F4;
+  --border:#DCDEDA;
+  --ink:#171A1D;
+  --ink-muted:#666D72;
+  --ink-faint:#9AA0A3;
+  --teal:#187F76;
+  --teal-bg:#DCEEEB;
+  --red:#B23B3B;
+  --red-bg:#F5E0DE;
+  --radius-s:4px;
+  --radius-m:8px;
+  --sp-2:8px;
+  --sp-3:12px;
+  --sp-4:16px;
+  --sp-5:24px;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#12151A; --surface:#191D23; --surface-2:#1E232A; --border:#2B313A;
+    --ink:#ECEEF0; --ink-muted:#8D949C; --ink-faint:#5C636B;
+    --teal:#4FC4B8; --teal-bg:#15332F; --red:#E1685F; --red-bg:#3A1F1D;
+  }
+}
+*{box-sizing:border-box;}
+html,body{height:100%;}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font-family:var(--font-body);font-size:15px;line-height:1.45;
+}
+#root{min-height:100%;display:flex;flex-direction:column;}
+
+.app-shell{max-width:640px;margin:0 auto;width:100%;padding:0 var(--sp-4) var(--sp-5);}
+
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:var(--sp-4) 0;
+}
+.topbar-title{font-family:var(--font-display);font-weight:700;font-size:20px;}
+.lang-switch{display:flex;gap:2px;border:1px solid var(--border);border-radius:999px;padding:2px;background:var(--surface);}
+.lang-btn{border:none;background:transparent;color:var(--ink-muted);font:inherit;font-size:11px;font-weight:600;padding:5px 9px;border-radius:999px;cursor:pointer;}
+.lang-btn.active{background:var(--ink);color:var(--surface);}
+
+.tabs{display:flex;gap:var(--sp-2);margin-bottom:var(--sp-4);border-bottom:1px solid var(--border);}
+.tab-btn{
+  font:inherit;font-weight:600;font-size:14px;color:var(--ink-muted);
+  background:none;border:none;padding:var(--sp-3) var(--sp-2);cursor:pointer;
+  border-bottom:2px solid transparent;margin-bottom:-1px;
+}
+.tab-btn.active{color:var(--ink);border-bottom-color:var(--teal);}
+
+.app-main{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-m);padding:var(--sp-4);}
+
+.field{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:600;color:var(--ink-muted);margin-bottom:var(--sp-3);flex:1;}
+.field input,.field select{
+  font:inherit;font-size:15px;font-weight:400;color:var(--ink);
+  padding:10px 12px;border:1px solid var(--border);border-radius:var(--radius-s);background:var(--surface);
+}
+.field-hint{font-size:11px;font-weight:400;color:var(--ink-faint);}
+.form-row{display:flex;gap:var(--sp-3);flex-wrap:wrap;}
+.form-row.checkboxes{align-items:center;}
+.checkbox-field{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--ink);margin-bottom:var(--sp-3);}
+.checkbox-field input{width:18px;height:18px;}
+
+.btn-primary,.btn-secondary{
+  font:inherit;font-weight:600;font-size:14px;border-radius:999px;
+  padding:12px 20px;cursor:pointer;width:100%;
+}
+.btn-primary{background:var(--ink);color:var(--surface);border:none;}
+.btn-primary:disabled{opacity:.55;cursor:default;}
+.btn-secondary{background:none;color:var(--ink);border:1px solid var(--border);}
+
+.message{padding:var(--sp-3);border-radius:var(--radius-s);font-size:13.5px;margin:var(--sp-3) 0;}
+.message.error{background:var(--red-bg);color:var(--red);}
+
+.track-form{display:flex;gap:var(--sp-3);align-items:flex-end;flex-wrap:wrap;}
+.track-form .field{margin-bottom:0;}
+.track-form .btn-primary{width:auto;}
+
+.timeline{display:flex;justify-content:space-between;list-style:none;padding:0;margin:var(--sp-5) 0;position:relative;}
+.timeline::before{
+  content:'';position:absolute;top:7px;left:7%;right:7%;height:2px;background:var(--border);z-index:0;
+}
+.timeline-step{display:flex;flex-direction:column;align-items:center;gap:6px;position:relative;z-index:1;flex:1;}
+.timeline-dot{width:16px;height:16px;border-radius:50%;background:var(--surface);border:2px solid var(--border);}
+.timeline-step.done .timeline-dot{background:var(--teal);border-color:var(--teal);}
+.timeline-step.current .timeline-label{color:var(--ink);font-weight:700;}
+.timeline-label{font-size:11px;color:var(--ink-muted);text-align:center;max-width:80px;}
+
+.track-details{display:grid;gap:var(--sp-2);margin:0;}
+.track-details > div{display:flex;justify-content:space-between;gap:var(--sp-3);padding:8px 0;border-top:1px solid var(--border);}
+.track-details dt{color:var(--ink-muted);font-size:12.5px;}
+.track-details dd{margin:0;font-weight:600;text-align:right;}
+
+.submit-success{text-align:center;padding:var(--sp-4) 0;}
+.tracking-code{
+  margin:var(--sp-4) 0;padding:var(--sp-4);border:1px dashed var(--teal);border-radius:var(--radius-m);
+  background:var(--teal-bg);
+}
+.tracking-code-label{display:block;font-size:11px;font-weight:600;color:var(--ink-muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px;}
+.tracking-code code{font-family:monospace;font-size:14px;word-break:break-all;color:var(--ink);}
+.submit-success-actions{display:flex;flex-direction:column;gap:var(--sp-2);}
+
+@media (max-width:480px){
+  .form-row{flex-direction:column;}
+  .track-form{flex-direction:column;align-items:stretch;}
+}

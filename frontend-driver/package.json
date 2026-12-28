@@ -1,0 +1,19 @@
+{
+  "name": "logist-driver",
+  "version": "0.1.0",
+  "description": "Приложение водителя Logist — мобильная веб-страница (Vite+React): мой рейс, отметка остановок, счётчик времени вождения (РТО), «Срочная АЗС». Ставится на экран телефона; нативная обёртка (Capacitor) — отдельный следующий шаг, см. README.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "vite build",
+    "preview": "vite preview --host"
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.1",
+    "vite": "^5.4.0"
+  }
+}

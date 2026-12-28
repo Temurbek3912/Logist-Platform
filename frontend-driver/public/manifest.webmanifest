@@ -1,0 +1,12 @@
+{
+  "name": "Logist — водитель",
+  "short_name": "Logist",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F1F2EE",
+  "theme_color": "#187F76",
+  "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

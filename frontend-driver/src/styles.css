@@ -1,0 +1,211 @@
+/* Цветовые токены — те же значения, что в frontend-dispatcher и frontend-client
+   (скопированы, не импортированы: три приложения без общей зависимости).
+   Остальное — своё: это экран, которым пользуются одной рукой, в кабине, на
+   ходу. Отсюда крупные зоны нажатия (≥48px), главное действие всегда в
+   нижней панели у большого пальца и контраст выше, чем у диспетчерской. */
+:root{
+  --font-display:'Space Grotesk','Arial Narrow',sans-serif;
+  --font-body:'Public Sans',-apple-system,BlinkMacSystemFont,sans-serif;
+  --bg:#F1F2EE;
+  --surface:#FFFFFF;
+  --surface-2:#F7F7F4;
+  --border:#DCDEDA;
+  --ink:#171A1D;
+  --ink-muted:#5E656A;
+  --ink-faint:#9AA0A3;
+  --teal:#187F76;
+  --teal-bg:#DCEEEB;
+  --amber:#A8650B;
+  --amber-bg:#F7E9D2;
+  --red:#B23B3B;
+  --red-bg:#F5E0DE;
+  --radius-s:6px;
+  --radius-m:12px;
+  --sp-2:8px;
+  --sp-3:12px;
+  --sp-4:16px;
+  --sp-5:24px;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#12151A; --surface:#191D23; --surface-2:#1E232A; --border:#2B313A;
+    --ink:#ECEEF0; --ink-muted:#9AA1A9; --ink-faint:#5C636B;
+    --teal:#4FC4B8; --teal-bg:#15332F;
+    --amber:#E5A04A; --amber-bg:#3A2A12;
+    --red:#E1685F; --red-bg:#3A1F1D;
+  }
+}
+*{box-sizing:border-box;}
+html,body{height:100%;}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font-family:var(--font-body);font-size:16px;line-height:1.45;
+  -webkit-text-size-adjust:100%;
+}
+#root{min-height:100%;display:flex;flex-direction:column;}
+h1,h2,p{margin:0;}
+
+.app-shell{
+  max-width:560px;margin:0 auto;width:100%;
+  padding:0 var(--sp-4) var(--sp-5);
+  display:flex;flex-direction:column;gap:var(--sp-3);
+}
+/* Место под нижнюю панель действия, чтобы она не закрывала конец страницы. */
+.app-shell.has-action-bar{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px));}
+
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:var(--sp-3) 0;gap:var(--sp-3);}
+.topbar-title{font-family:var(--font-display);font-weight:700;font-size:20px;white-space:nowrap;}
+.topbar-right{display:flex;align-items:center;gap:var(--sp-3);}
+.lang-switch{display:flex;gap:2px;border:1px solid var(--border);border-radius:999px;padding:2px;background:var(--surface);}
+.lang-btn{border:none;background:transparent;color:var(--ink-muted);font:inherit;font-size:12px;font-weight:600;padding:7px 10px;border-radius:999px;cursor:pointer;min-height:32px;}
+.lang-btn.active{background:var(--ink);color:var(--surface);}
+.link-btn{background:none;border:none;color:var(--teal);font:inherit;font-size:14px;font-weight:600;cursor:pointer;padding:8px 4px;}
+
+.card{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-m);
+  padding:var(--sp-4);display:flex;flex-direction:column;gap:var(--sp-3);
+}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3);}
+.card-title{font-family:var(--font-display);font-size:16px;font-weight:700;}
+.muted{color:var(--ink-muted);font-size:14px;}
+.plate{font-family:var(--font-display);font-size:24px;font-weight:700;letter-spacing:.02em;}
+
+.state-pill,.type-pill{
+  font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;white-space:nowrap;
+  background:var(--surface-2);color:var(--ink-muted);border:1px solid var(--border);
+}
+.state-driving,.route-active{background:var(--teal-bg);color:var(--teal);border-color:transparent;}
+.state-break,.state-rest,.route-planned{background:var(--amber-bg);color:var(--amber);border-color:transparent;}
+.type-pickup{background:var(--amber-bg);color:var(--amber);border-color:transparent;}
+.type-delivery{background:var(--teal-bg);color:var(--teal);border-color:transparent;}
+
+/* ---- РТО ---- */
+.meter{display:flex;flex-direction:column;gap:6px;}
+.meter-head{display:flex;justify-content:space-between;gap:var(--sp-3);font-size:14px;color:var(--ink-muted);}
+.meter-value{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums;}
+.meter-bar{height:10px;border-radius:999px;background:var(--surface-2);border:1px solid var(--border);overflow:hidden;}
+.meter-fill{height:100%;border-radius:999px;background:var(--teal);transition:width .4s ease;}
+.tone-warn .meter-fill{background:var(--amber);}
+.tone-over .meter-fill{background:var(--red);}
+.rto-controls{display:flex;flex-wrap:wrap;gap:var(--sp-2);}
+.rto-controls .btn-secondary{flex:1 1 30%;}
+
+/* ---- следующая остановка ---- */
+.next-stop{border-color:var(--teal);}
+.next-address{font-family:var(--font-display);font-size:22px;font-weight:700;line-height:1.25;word-break:break-word;}
+.facts{margin:0;display:flex;flex-direction:column;}
+.facts > div{display:flex;justify-content:space-between;gap:var(--sp-3);padding:10px 0;border-top:1px solid var(--border);}
+.facts dt{color:var(--ink-muted);font-size:14px;}
+.facts dd{margin:0;font-weight:600;text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:4px;}
+.badge-fragile{font-size:12px;font-weight:700;color:var(--red);background:var(--red-bg);padding:2px 8px;border-radius:999px;}
+.call-link{color:var(--teal);font-weight:700;text-decoration:none;padding:6px 0;}
+.map-links{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-3);}
+.map-links a{color:var(--teal);font-weight:600;text-decoration:none;padding:8px 0;}
+
+/* ---- линия остановок («метро») ---- */
+.stop-line{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;}
+.stop-row{display:flex;align-items:flex-start;gap:var(--sp-3);padding:10px 0;position:relative;}
+.stop-row::before{content:'';position:absolute;left:11px;top:0;bottom:0;width:2px;background:var(--border);}
+.stop-row:first-child::before{top:50%;}
+.stop-row:last-child::before{bottom:50%;}
+.stop-dot{
+  position:relative;z-index:1;flex:none;width:24px;height:24px;border-radius:50%;
+  background:var(--surface);border:2px solid var(--border);
+  display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:var(--surface);
+}
+.stop-row.done .stop-dot{background:var(--teal);border-color:var(--teal);}
+.stop-row.current .stop-dot{border-color:var(--teal);box-shadow:0 0 0 4px var(--teal-bg);}
+.stop-body{flex:1;display:flex;flex-direction:column;min-width:0;}
+.stop-kind{font-size:12px;font-weight:700;color:var(--ink-muted);text-transform:uppercase;letter-spacing:.04em;}
+.stop-label{font-size:15px;word-break:break-word;}
+.stop-row.done .stop-label,.stop-row.done .stop-kind{color:var(--ink-faint);}
+.stop-row.current .stop-label{font-weight:700;}
+.stop-time{font-size:13px;color:var(--ink-muted);font-variant-numeric:tabular-nums;padding-top:2px;}
+
+/* ---- кнопки ---- */
+.btn-primary,.btn-secondary,.btn-refuel{
+  font:inherit;font-weight:700;font-size:16px;border-radius:999px;
+  padding:14px 20px;min-height:52px;cursor:pointer;width:100%;
+}
+.btn-primary{background:var(--ink);color:var(--surface);border:none;}
+.btn-secondary{background:none;color:var(--ink);border:1px solid var(--border);font-size:15px;min-height:48px;padding:10px 14px;}
+.btn-secondary.strong{border-color:var(--teal);color:var(--teal);}
+.btn-refuel{background:var(--amber-bg);color:var(--amber);border:1px solid transparent;}
+button:disabled{opacity:.55;cursor:default;}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-offset:2px;}
+.confirm-actions{display:flex;gap:var(--sp-3);}
+
+/* Нижняя панель: главное действие рейса всегда под большим пальцем. */
+.action-bar{
+  position:fixed;left:0;right:0;bottom:0;z-index:5;
+  background:var(--surface);border-top:1px solid var(--border);
+  padding:var(--sp-3) var(--sp-4) calc(var(--sp-3) + env(safe-area-inset-bottom,0px));
+  display:flex;flex-direction:column;gap:var(--sp-2);
+  max-width:560px;margin:0 auto;
+}
+.action-hint{font-size:13px;color:var(--ink-muted);text-align:center;}
+.btn-primary.big{font-size:18px;min-height:58px;}
+
+/* ---- формы и сообщения ---- */
+.field{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600;color:var(--ink-muted);}
+.field input{
+  font:inherit;font-size:16px;font-weight:400;color:var(--ink);
+  padding:14px 12px;border:1px solid var(--border);border-radius:var(--radius-s);background:var(--surface);
+}
+.message{
+  display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3);
+  padding:var(--sp-3);border-radius:var(--radius-s);font-size:14.5px;
+}
+.message.error{background:var(--red-bg);color:var(--red);}
+.rto-alert{font-size:16px;border:2px solid var(--red);}
+.message.warn{background:var(--amber-bg);color:var(--amber);font-weight:600;}
+.message.success{background:var(--teal-bg);color:var(--teal);}
+/* Офлайн-очередь: «Не отправлено» — жёлтое (внимание, не авария); кнопка не должна переноситься вниз. */
+.sync-pending .link-btn{white-space:nowrap;flex:none;}
+.blocked-hint{font-size:13px;text-align:center;margin:-4px 0 0;}
+.empty{align-items:flex-start;}
+.gate{margin-top:var(--sp-4);}
+
+/* ---- «Не получилось» ---- */
+.btn-fail-link{
+  align-self:flex-start;background:none;border:none;padding:10px 0 2px;
+  font:inherit;font-size:15px;font-weight:600;color:var(--red);cursor:pointer;
+  text-decoration:underline;text-underline-offset:3px;min-height:44px;
+}
+.btn-danger{
+  font:inherit;font-weight:700;font-size:16px;border-radius:999px;border:none;
+  padding:14px 20px;min-height:52px;cursor:pointer;width:100%;
+  background:var(--red);color:#fff;
+}
+.fail-overlay{
+  position:fixed;inset:0;z-index:20;display:flex;align-items:flex-end;justify-content:center;
+  background:rgba(10,12,14,.55);
+}
+.fail-sheet{
+  width:100%;max-width:560px;background:var(--surface);border-radius:var(--radius-m) var(--radius-m) 0 0;
+  padding:var(--sp-4) var(--sp-4) calc(var(--sp-4) + env(safe-area-inset-bottom,0px));
+  display:flex;flex-direction:column;gap:var(--sp-3);max-height:90vh;overflow-y:auto;
+}
+.fail-reasons{display:flex;flex-direction:column;gap:var(--sp-2);}
+.fail-reason{
+  font:inherit;font-size:16px;font-weight:600;text-align:left;color:var(--ink);
+  background:var(--surface);border:2px solid var(--border);border-radius:var(--radius-s);
+  padding:14px;min-height:52px;cursor:pointer;
+}
+.fail-reason.selected{border-color:var(--red);background:var(--red-bg);color:var(--red);}
+.stop-row.failed .stop-dot{background:var(--red);border-color:var(--red);}
+.stop-row.failed .stop-label,.stop-row.failed .stop-kind{color:var(--ink-faint);}
+.stop-note{font-size:13px;color:var(--red);font-weight:600;}
+
+.code-input{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:22px !important;letter-spacing:.12em;text-transform:uppercase;text-align:center;}
+
+
+/* Передача позиции диспетчеру: одна строка под счётчиком РТО. */
+.position-status{display:flex;align-items:center;gap:8px;margin:0;padding:8px 12px;font-size:13px;border-radius:10px;
+  background:var(--surface);color:var(--ink-muted);border:1px solid var(--border);}
+.position-status .position-dot{width:8px;height:8px;border-radius:50%;background:var(--ink-faint);flex:none;}
+.position-status.ok .position-dot{background:var(--teal);}
+.position-status.warn{color:var(--ink);border-color:var(--amber);}
+.position-status.warn .position-dot{background:var(--amber);}

@@ -1,0 +1,87 @@
+version: "3.9"
+
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    container_name: tms_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: tms
+      POSTGRES_USER: tms
+      POSTGRES_PASSWORD: tms_password
+    volumes:
+      - db_data:/var/lib/postgresql/data
+      # Схема применяется автоматически при первом старте контейнера
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tms -d tms"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # ВАЖНО: перед первым запуском нужно подготовить /osrm_data — см. README.md
+  # (шаги osrm-extract / osrm-partition / osrm-customize делаются один раз,
+  # заранее, отдельными разовыми командами, не как сервис в этом файле).
+  osrm:
+    image: osrm/osrm-backend
+    container_name: tms_osrm
+    restart: unless-stopped
+    command: osrm-routed --algorithm mld /data/region.osrm
+    volumes:
+      - ./osrm_data:/data
+    ports:
+      - "5000:5000"
+
+  backend:
+    build: ./backend
+    container_name: tms_backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg2://tms:tms_password@db:5432/tms
+      OSRM_URL: http://osrm:5000
+      # Публичный Nominatim по умолчанию — для разработки/малых объёмов.
+      # Замените на адрес своей инсталляции, когда объём вырастет
+      # (см. README.md, раздел "Своя инсталляция Nominatim").
+      GEOCODER_URL: https://nominatim.openstreetmap.org
+      GEOCODER_USER_AGENT: "tms-dispatch-mvp/0.1 (укажите реальный контакт)"
+      # Open-Meteo по умолчанию — бесплатно, без ключа (см. README.md,
+      # раздел "Фаза 5"). Замените на платный метео-провайдер, когда
+      # проект будет одобрен и понадобится более точный прогноз.
+      WEATHER_API_URL: https://api.open-meteo.com/v1/forecast
+      # Какие адреса веб-приложений (диспетчер/клиент/водитель) браузер
+      # может пускать к API. Не задано — только адреса разработки
+      # (localhost:5173–5175). Телефон водителя по Wi-Fi — адрес компьютера
+      # (http://192.168.x.x:5175); боевые адреса — через запятую; пакет
+      # Electron — добавьте `null`. Подробнее: backend/app/cors_config.py.
+      CORS_ORIGINS: ${CORS_ORIGINS:-}
+      # Аутентификация. БЕЗ ЭТИХ ДВУХ ЗНАЧЕНИЙ backend НЕ ЗАПУСТИТСЯ (и напишет почему) —
+      # режима «защита выключена» нет намеренно. Скопируйте .env.example в .env и задайте
+      # свои значения; значения-заготовки оттуда backend тоже отвергает.
+      # DISPATCHER_PASSWORD — пароль ПЕРВОГО администратора (логин admin); у остальных диспетчеров свои записи.
+      AUTH_SECRET: ${AUTH_SECRET:-}
+      DISPATCHER_PASSWORD: ${DISPATCHER_PASSWORD:-}
+      DISPATCHER_SESSION_HOURS: ${DISPATCHER_SESSION_HOURS:-}
+      DRIVER_SESSION_HOURS: ${DRIVER_SESSION_HOURS:-}
+      # Лимиты заявок с публичной формы (без входа). Пусто — значения по умолчанию.
+      # Без этих строк значения из .env до контейнера НЕ дошли бы: переменные передаются поимённо.
+      PUBLIC_ORDERS_PER_IP_10MIN: ${PUBLIC_ORDERS_PER_IP_10MIN:-}
+      PUBLIC_ORDERS_PER_IP_DAY: ${PUBLIC_ORDERS_PER_IP_DAY:-}
+      PUBLIC_ORDERS_GLOBAL_HOUR: ${PUBLIC_ORDERS_GLOBAL_HOUR:-}
+      PUBLIC_ORDERS_GLOBAL_DAY: ${PUBLIC_ORDERS_GLOBAL_DAY:-}
+      # Откуда доверять заголовку X-Forwarded-For (адрес клиента для лимитов «по IP» и входа). uvicorn читает эту
+      # переменную сам. Прямой доступ к :8000 (без прокси) — оставьте 127.0.0.1: тогда заголовок игнорируется и подделать
+      # адрес нельзя. За обратным прокси — укажите ЕГО адрес (не `*`: при открытом :8000 любой клиент, приславший свой
+      # X-Forwarded-For, получал бы себе сколько угодно «новых» адресов и обходил все лимиты).
+      FORWARDED_ALLOW_IPS: ${FORWARDED_ALLOW_IPS:-127.0.0.1}
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend/app:/app/app
+
+volumes:
+  db_data:
